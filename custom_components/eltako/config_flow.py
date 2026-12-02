@@ -29,7 +29,7 @@ class EltakoFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle the Eltako config flows."""
 
     VERSION = 1
-    MINOR_VERSION = 1
+    MINOR_VERSION = 2   # 2: unique ids and device identifiers of v1.x migrated, see core/migration_v1.py
     MANUAL_PATH_VALUE = "Custom path"
 
     def __init__(self) -> None:

@@ -280,6 +280,7 @@ answer to "what is in here".
 | [`core/entity.py`](../../custom_components/eltako/core/entity.py) | 302 | `EltakoEntity`: the base every entity derives from |
 | [`core/websocket.py`](../../custom_components/eltako/core/websocket.py) | 362 | The shared part of the `eltako/*` api: registration, info, send telegram |
 | [`core/onboarding.py`](../../custom_components/eltako/core/onboarding.py) | 128 | Opens the web ui once after the installation - `async_consume()` hands that redirect out to exactly one browser |
+| [`core/migration_v1.py`](../../custom_components/eltako/core/migration_v1.py) | 190 | `async_migrate_entry`: one-time rewrite of v1.x unique ids and device identifiers to the v2 scheme |
 | [`core/virtual_network_gateway.py`](../../custom_components/eltako/core/virtual_network_gateway.py) | 262 | `VirtualNetworkGateway`: publishes ESP2 over the network |
 | [`const.py`](../../custom_components/eltako/const.py) | 356 | Constants, `GatewayDeviceType` and its classifiers, `PLATFORMS`, websocket command names, `INTEGRATION_DIR` |
 | [`config/schema.py`](../../custom_components/eltako/config/schema.py) | 353 | Voluptuous schemas - **the authority on which EEP a platform accepts** |

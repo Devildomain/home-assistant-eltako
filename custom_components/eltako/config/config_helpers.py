@@ -350,8 +350,15 @@ def get_device_name(dev_name: str, dev_id: AddressExpression, general_config: di
     else:
         return dev_name
 
-def get_id_from_gateway_name(dev_name: str) -> AddressExpression:
-    return int(dev_name.split('(Id: ')[1].split(')')[0])
+# v2: "FGW14-USB (Id: 1)", v1.x: "FGW14-USB (Id: 1, BaseId: FF-AA-80-00)"
+_GATEWAY_ID_IN_NAME = re.compile(r"\(Id:\s*(?P<id>\d+)")
+
+def get_id_from_gateway_name(dev_name: str) -> int:
+    """Read the gateway id from a gateway description of v2 or of v1.x (which also contains the base id)."""
+    match = _GATEWAY_ID_IN_NAME.search(dev_name or "")
+    if match is None:
+        raise ValueError(f"No gateway id found in gateway description '{dev_name}'")
+    return int(match.group("id"))
 
 
 def get_identifier(gateway_id: int, dev_id: AddressExpression | bytes, event_id:str=None, description_key:str=None) -> str:
