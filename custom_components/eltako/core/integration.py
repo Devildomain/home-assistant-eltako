@@ -1,5 +1,6 @@
 """Support for Eltako devices."""
 import os
+import re
 
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.config_entries import ConfigEntry
@@ -122,9 +123,21 @@ def _migrate_legacy_registry_ids(hass: HomeAssistant, gateway_id: int,
                                "existing registry entry.", device.id)
 
 
+# v1 built the reconnect button key as "gateway_<id>Serial Reconnection"; v2 uses
+# "gateway_<id>_serial_reconnection" (see button.py).
+_V1_RECONNECT_KEY = re.compile(r"^gateway_(\d+)serial_reconnection$")
+
+
 def _v2_unique_id_from_v1(unique_id: str, old_prefix: str, gateway_id: int,
-                          base_id: AddressExpression | None) -> str | None:
-    """Translate one v1 entity unique ID without changing its entity_id."""
+                          base_id: AddressExpression | None = None) -> str | None:
+    """Translate one v1 entity unique ID without changing its entity_id.
+
+    The result must be exactly what the v2 entity generates at runtime, i.e.
+    ``config_helpers.get_device_id(gateway.dev_id, self.dev_id, key)`` in
+    ``core/entity.py``. Entities keep their configured (local) address there;
+    only the device registry identifier uses the external address. ``base_id``
+    is therefore not part of the entity unique ID and only kept for callers.
+    """
     remainder = unique_id[len(old_prefix):]
     parts = remainder.split('_')
     if len(parts) < 4 or any(len(part) != 2 for part in parts[:4]):
@@ -134,11 +147,8 @@ def _v2_unique_id_from_v1(unique_id: str, old_prefix: str, gateway_id: int,
     except ValueError:
         return None
     suffix = '_'.join(parts[4:])
-    if address.is_local_address() and base_id is not None:
-        prefix = f"{DOMAIN}_gw_{gateway_id}_{b2s(address.add(base_id), '_')}"
-    else:
-        prefix = f"{DOMAIN}_{b2s(address, '_')}"
-    return (f"{prefix}_{suffix}" if suffix else prefix).lower()
+    suffix = _V1_RECONNECT_KEY.sub(r"gateway_\1_serial_reconnection", suffix)
+    return config_helpers.get_device_id(gateway_id, address, suffix or None)
 
 async def async_setup(hass: HomeAssistant, config_type: ConfigType) -> bool:
     """Set up the Eltako component."""
